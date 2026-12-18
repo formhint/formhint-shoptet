@@ -1,0 +1,9 @@
+/node_modules/
+/.wrangler/
+/test-results/
+.dev.vars
+.DS_Store
+/dist/
+
+# The repository root ignores docs/ (its own build); this add-on keeps its documentation there.
+!/docs/

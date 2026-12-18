@@ -1,0 +1,25 @@
+{
+  "name": "formhint-shoptet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "formhint add-on for Shoptet: address autocomplete and checkout checks",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test 'src/**/*.test.ts'",
+    "test:e2e": "node --test test/e2e/*.e2e.ts",
+    "check": "tsc --noEmit && node --check storefront/formhint-shoptet.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "vendor:widget": "scripts/vendor-widget.sh"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "playwright": "1.65.1",
+    "typescript": "6.0.3",
+    "wrangler": "4.171.1"
+  }
+}

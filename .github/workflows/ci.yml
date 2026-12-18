@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Server tests and checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: The Worker builds
+        run: npx wrangler deploy --dry-run --outdir dist
+
+  storefront:
+    name: Storefront in Shoptet's demo shops
+    runs-on: ubuntu-latest
+    # Needs a formhint API key that allows classic.shoptet.cz and disco.shoptet.cz (repository secret).
+    env:
+      FORMHINT_E2E_API: https://api.formhint.com
+      FORMHINT_E2E_KEY: ${{ secrets.FORMHINT_E2E_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.FORMHINT_E2E_KEY != ''
+      - uses: actions/setup-node@v5
+        if: env.FORMHINT_E2E_KEY != ''
+        with:
+          node-version: 24
+          cache: npm
+      - if: env.FORMHINT_E2E_KEY != ''
+        run: npm ci && npx playwright install --with-deps chromium
+      - if: env.FORMHINT_E2E_KEY != ''
+        run: npm run test:e2e

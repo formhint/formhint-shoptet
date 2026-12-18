@@ -1,0 +1,32 @@
+// The add-on's server as a Cloudflare Worker with a D1 database. Before the first deploy:
+//   npx wrangler d1 create formhint-shoptet            (put the database_id below)
+//   npx wrangler d1 migrations apply formhint-shoptet --remote
+//   npx wrangler secret put SHOPTET_CLIENT_SECRET
+//   npx wrangler secret put SECRET_KEY                  (at least 32 random characters; changing it makes the
+//                                                        stored tokens unreadable, so every shop must reinstall)
+// and set SHOPTET_CLIENT_ID and SHOPTET_OAUTH_URL from the partner administration (Connections → API partner →
+// Access to API).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "formhint-shoptet",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "shoptet.formhint.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "PUBLIC_ORIGIN": "https://shoptet.formhint.com",
+    "FORMHINT_API": "https://api.formhint.com",
+    "SHOPTET_CLIENT_ID": "",
+    "SHOPTET_OAUTH_URL": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "formhint-shoptet",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // No observability (Workers Logs) beyond errors: requests carry OAuth codes.
+}
